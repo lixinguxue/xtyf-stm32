@@ -7,6 +7,7 @@
 "3-1\usart.o"
 "3-1\stm32f1xx_it.o"
 "3-1\stm32f1xx_hal_msp.o"
+"3-1\crcs.o"
 "3-1\stm32f1xx_hal_gpio_ex.o"
 "3-1\stm32f1xx_hal_tim.o"
 "3-1\stm32f1xx_hal_tim_ex.o"

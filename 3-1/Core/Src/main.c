@@ -22,6 +22,7 @@
 #include "tim.h"
 #include "usart.h"
 #include "gpio.h"
+#include "CRCs.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -47,7 +48,7 @@
 
 /* USER CODE BEGIN PV */
 uint8_t re[3];
-uint8_t angle;
+uint8_t angle , text,flag;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -58,22 +59,6 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-// 传入数据指针和长度，返回计算出来的 CRC8 值
-uint8_t Calculate_CRC8_07(uint8_t *data, uint16_t len)
-{
-    uint8_t crc = 0x00; // 初始值，有些协议可能是 0xFF
-    for (uint16_t i = 0; i < len; i++) {
-        crc ^= data[i]; // 异或当前字节
-        for (uint8_t j = 0; j < 8; j++) { // 循环8次
-            if (crc & 0x80) { // 判断最高位是否为1
-                crc = (crc << 1) ^ 0x07; // 左移并异或多项式
-            } else {
-                crc <<= 1; // 左移
-            }
-        }
-    }
-    return crc;
-}
 /* USER CODE END 0 */
 
 /**
@@ -117,6 +102,11 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+    if (flag == 1)
+    {
+       __HAL_TIM_SET_COMPARE(&htim2,TIM_CHANNEL_1,500+angle*2000/180);
+       flag = 0;
+    }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -170,12 +160,12 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
   {
     if (re[0] == 0xA5)
     {
-      uint8_t cmp = Calculate_CRC8_07(re,2);
-      if (cmp == re[2])
+		text = CRC08_Calculate(re,2);
+      if (CRC08_Verify(re,3))
       {
         angle = re[1];
 		HAL_UART_Transmit(&huart1,&angle,1,HAL_MAX_DELAY);
-        __HAL_TIM_SET_COMPARE(&htim2,TIM_CHANNEL_1,500+angle*2000/180);
+       flag = 1;
       }
     }
   }
