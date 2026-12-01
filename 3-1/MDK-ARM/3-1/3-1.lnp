@@ -1,5 +1,6 @@
 --cpu Cortex-M3
 "3-1\startup_stm32f103xb.o"
+"3-1\crcs.o"
 "3-1\main.o"
 "3-1\gpio.o"
 "3-1\dma.o"
@@ -7,7 +8,6 @@
 "3-1\usart.o"
 "3-1\stm32f1xx_it.o"
 "3-1\stm32f1xx_hal_msp.o"
-"3-1\crcs.o"
 "3-1\stm32f1xx_hal_gpio_ex.o"
 "3-1\stm32f1xx_hal_tim.o"
 "3-1\stm32f1xx_hal_tim_ex.o"

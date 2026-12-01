@@ -32,4 +32,3 @@
 3-1\main.o: ../Core/Inc/tim.h
 3-1\main.o: ../Core/Inc/usart.h
 3-1\main.o: ../Core/Inc/gpio.h
-3-1\main.o: ../Core/Inc/CRCs.h
