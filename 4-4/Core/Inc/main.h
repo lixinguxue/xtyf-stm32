@@ -59,7 +59,7 @@ void Error_Handler(void);
 /* Private defines -----------------------------------------------------------*/
 
 /* USER CODE BEGIN Private defines */
-
+HAL_StatusTypeDef CAN_T(uint16_t id,uint8_t *Data,uint8_t len);
 /* USER CODE END Private defines */
 
 #ifdef __cplusplus

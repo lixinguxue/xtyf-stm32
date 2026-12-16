@@ -95,13 +95,6 @@ int main(void)
   MX_CAN_Init();
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
-  GPIO_InitTypeDef GPIO_InitStruct = {0};
-  GPIO_InitStruct.Mode = GPIO_MODE_AF_OD;
-  GPIO_InitStruct.Pin = GPIO_PIN_9;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(GPIOB,&GPIO_InitStruct); //开启复用开漏输出，加5K上拉，使得输出电平接近5V
-  
   CAN_FilterTypeDef sFilterTypeDef = {0};
   sFilterTypeDef.FilterActivation = CAN_FILTER_ENABLE;
   sFilterTypeDef.FilterBank = 0;
@@ -123,11 +116,6 @@ int main(void)
 	  LED2 = 1;
   }
   HAL_TIM_Base_Start_IT(&htim2);
-  uint8_t Data = 0x26;
-  if (CAN_SendTX(0x555,1,&Data) == HAL_OK)
-  {
-	  LED3 = 1;
-  }
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -136,11 +124,11 @@ int main(void)
   {
     if (suf_flag == 1)
     {
-      if (LED_ON)
+      if (LED_ON == 1)
 	  {
 		  LED_ON = 0;
 	  }
-	  if (LED_ON == 0)
+	  else if (LED_ON == 0)
 	  {
 		  LED_ON = 1;
 	  }

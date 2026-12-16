@@ -46,6 +46,7 @@ HAL_StatusTypeDef CAN_Send(uint32_t id,uint8_t len,uint8_t *Data);
 
 /* USER CODE BEGIN PV */
 uint8_t suf_flag;
+uint8_t LED1;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -92,12 +93,6 @@ int main(void)
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
   HAL_TIM_Base_Start_IT(&htim2);
-  GPIO_InitTypeDef GPIO_InitStruct = {0};
-  GPIO_InitStruct.Mode = GPIO_MODE_AF_OD;
-  GPIO_InitStruct.Pin = GPIO_PIN_9;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(GPIOB,&GPIO_InitStruct);
   
   CAN_FilterTypeDef FilterTypeDef = {0};
   FilterTypeDef.FilterActivation = CAN_FILTER_ENABLE;
@@ -112,6 +107,7 @@ int main(void)
   HAL_CAN_ConfigFilter(&hcan,&FilterTypeDef);
   HAL_CAN_Start(&hcan);
   HAL_CAN_ActivateNotification(&hcan,CAN_IT_RX_FIFO0_MSG_PENDING);
+  uint8_t data = 0x0F;
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -168,7 +164,8 @@ void SystemClock_Config(void)
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
   static uint16_t cnt;
-  static uint8_t pr,cu,dt = 0;
+  static uint8_t pr,cu;
+  static uint8_t dt = 0x55;
   cnt++;
   if (cnt >= 20)
   {

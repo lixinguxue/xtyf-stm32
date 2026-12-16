@@ -25,7 +25,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "LM75A.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -46,7 +46,8 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-
+uint8_t Temp[2];
+uint8_t text[2];
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -93,7 +94,24 @@ int main(void)
   MX_I2C1_Init();
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
+  
 
+  CAN_FilterTypeDef Filtertypedef = {0};
+  Filtertypedef.FilterActivation = ENABLE;
+  Filtertypedef.FilterBank = 0;
+  Filtertypedef.FilterFIFOAssignment = 0;
+  Filtertypedef.FilterIdHigh = (0x555 << 5);
+  Filtertypedef.FilterIdLow = 0x0000;
+  Filtertypedef.FilterMaskIdHigh = 0xFFFF;
+  Filtertypedef.FilterMaskIdLow = 0xFFFF;
+  Filtertypedef.FilterMode = CAN_FILTERMODE_IDMASK;
+  Filtertypedef.FilterScale = CAN_FILTERSCALE_32BIT;
+  HAL_CAN_ConfigFilter(&hcan,&Filtertypedef);
+
+  HAL_CAN_Start(&hcan);
+  HAL_CAN_ActivateNotification(&hcan,CAN_IT_RX_FIFO0_MSG_PENDING);
+  HAL_Delay(1000);
+  HAL_TIM_Base_Start_IT(&htim2); 
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -147,7 +165,40 @@ void SystemClock_Config(void)
 }
 
 /* USER CODE BEGIN 4 */
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+{
+  if (htim->Instance == TIM2)
+  {
+    static uint16_t cnt;
+    cnt++;
+    if (cnt >= 500)
+    {
+      Temp_R(Temp);
+	  CAN_T(0x555,Temp,2);
+      
+      cnt = 0;
+    }
+  }
+}
 
+HAL_StatusTypeDef CAN_T(uint16_t id,uint8_t *Data,uint8_t len)
+{
+  CAN_TxHeaderTypeDef xtheadertypedef = {0};
+  uint32_t Txmail;
+  xtheadertypedef.DLC = 2;
+  xtheadertypedef.ExtId = 0;
+  xtheadertypedef.IDE = 0;
+  xtheadertypedef.RTR = 0;
+  xtheadertypedef.StdId = id;
+  xtheadertypedef.TransmitGlobalTime = DISABLE;
+  return HAL_CAN_AddTxMessage(&hcan,&xtheadertypedef,Data,&Txmail);
+}
+
+void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
+{
+  CAN_RxHeaderTypeDef RxHeaderTypedef = {0};
+  HAL_CAN_GetRxMessage(hcan,CAN_RX_FIFO0,&RxHeaderTypedef,text);
+}
 /* USER CODE END 4 */
 
 /**
